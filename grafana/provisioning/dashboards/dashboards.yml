@@ -1,0 +1,13 @@
+apiVersion: 1
+
+providers:
+  - name: Electro27
+    orgId: 1
+    folder: Electro 27
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

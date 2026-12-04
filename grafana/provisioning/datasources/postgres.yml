@@ -1,0 +1,17 @@
+apiVersion: 1
+
+datasources:
+  - name: Electro27-Postgres
+    uid: electro27-pg
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    database: energy
+    user: electro
+    isDefault: true
+    jsonData:
+      sslmode: disable
+      postgresVersion: 1600
+      timescaledb: false
+    secureJsonData:
+      password: electro27

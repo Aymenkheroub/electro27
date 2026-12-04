@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Données générées
+ia/dataset_energy.csv
+ia/predictions.csv
+
+# VS Code / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Docker (volumes locaux éventuels)
+pgdata/
