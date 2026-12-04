@@ -143,11 +143,17 @@ def table(slide, rows, x, y, w, col_widths=None, size=15, header_size=15):
 
 # ---------------------------------------------------------------- données
 def charger_donnees():
-    """Récupère les 15 dernières minutes depuis PostgreSQL (sinon repli)."""
+    """Récupère les 15 dernières minutes depuis PostgreSQL (sinon repli).
+
+    Retourne (catégories, séries, nb_mesures, nb_anomalies).
+    """
     try:
         conn = psycopg2.connect(host="localhost", port=5432, dbname="energy",
                                 user="electro", password="electro27", connect_timeout=3)
         with conn.cursor() as cur:
+            cur.execute("SELECT count(*), count(*) FILTER (WHERE is_anomaly) "
+                        "FROM measurements")
+            n_meas, n_anom = cur.fetchone()
             cur.execute("""
                 SELECT to_char(ts - (extract(second from ts)::int % 10) * interval '1 second',
                                'HH24:MI:SS') AS t,
@@ -167,7 +173,7 @@ def charger_donnees():
             if node in series:
                 series[node][t] = float(avg)
         data = {n: [series[n].get(c, None) for c in categories] for n in series}
-        return categories, data
+        return categories, data, int(n_meas), int(n_anom)
     except Exception:
         import math
         categories = [f"20:{i:02d}" for i in range(0, 60, 5)]
@@ -176,7 +182,7 @@ def charger_donnees():
             "chambre-2": [620 + 60 * math.sin(i + 1) for i in range(len(categories))],
             "labo": [900 + 90 * math.sin(i + 2) for i in range(len(categories))],
         }
-        return categories, data
+        return categories, data, 318, 14
 
 
 # ================================================================ SLIDE 1
@@ -350,9 +356,9 @@ notes(s, "Détection simple et rapide : le score z est calculable localement, sa
 
 # ================================================================ SLIDE 9
 s = new_slide()
+cats, data, n_meas, n_anom = charger_donnees()
 header(s, "Stockage et visualisation",
-       "318 mesures enregistrées — 14 anomalies détectées lors des tests")
-cats, data = charger_donnees()
+       f"{n_meas:,} mesures enregistrées — {n_anom:,} anomalies détectées".replace(",", " "))
 chart_data = CategoryChartData()
 chart_data.categories = cats
 for name, values in data.items():
